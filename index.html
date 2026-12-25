@@ -44,6 +44,9 @@ h1,h2,h3,p{margin:0}
 .st{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;font-size:14px;line-height:1.4;color:var(--soft);padding:4px}
 .st b{color:var(--ink);font-size:clamp(23px,3vw,31px);line-height:1.15;direction:ltr}
 .st .go{color:var(--red);font-weight:700;font-size:15px}
+.glass.done{background:linear-gradient(168deg,#fff,#FFFBFD 55%,#FDEFF5);box-shadow:0 0 0 1px #fff,0 0 0 3px var(--ok),0 0 26px 3px #E58FB080}
+.glass.done .lab{background:var(--okbg);color:#1C5A40}
+.st svg{width:30px;height:30px;margin-bottom:5px;flex:none}
 .rand{grid-column:1/-1;display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px 24px;border-top:1px solid var(--line);margin-top:14px;padding-top:26px}
 .rand h2{font-size:22px}.rand p{color:var(--soft)}
 footer{margin-top:auto;padding-top:46px;text-align:center;font-size:11px;color:#746B8E;direction:ltr;font-family:K}
@@ -135,10 +138,10 @@ dialog ul{margin:0 0 22px;padding-inline-start:20px}dialog li{margin:5px 0}
 <body>
 <div id="app"></div>
 <dialog id="dlg"></dialog>
-<script src="data.js"></script>
+<script src="data.js?v=2"></script>
 <script>
 const {s:S,e:E}=DATA,KEY='medicopedia-d2',T=180000,app=document.getElementById('app'),dlg=document.getElementById('dlg');
-let mem={runs:{},cur:null,used:{}};
+let mem={runs:{},cur:null};
 try{mem=JSON.parse(localStorage.getItem(KEY))||mem}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(mem))}catch(e){}};
 const h=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -177,13 +180,13 @@ function tissue(cv,k,on){
 function home(){
   clearInterval(tick);document.onkeydown=null;const c=mem.cur;
   const card=k=>{const r=mem.runs[k],live=c&&c.k===k;
-    const st=live?'<span class="go">كمّل<br>الامتحان</span>':r?`<b>${r.ok}/18</b><span>${new Date(r.at).toLocaleDateString('en-GB',{day:'numeric',month:'numeric'})}</span>`:'<span>لسه<br>ما اتحلش</span>';
-    return `<button class="glass" data-k="${k}" aria-label="${name(k)}"><span class="lab">${k==='r'?'<b class="w">عشوائي</b>':`<span>امتحان</span><b>${k}</b>`}</span><span class="slip"><canvas></canvas></span><span class="st">${st}</span></button>`};
+    const st=live?'<span class="go">كمّل<br>الامتحان</span>':r?`<svg viewBox="0 0 30 30" role="img" aria-label="خلصته"><circle cx="15" cy="15" r="15" fill="#2B7354"/><path d="M8.3 15.6l4.6 4.6 8.9-9.6" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>${r.ok}/18</b><span>${new Date(r.at).toLocaleDateString('en-GB',{day:'numeric',month:'numeric'})}</span>`:'<span>لسه<br>ما اتحلش</span>';
+    return `<button class="glass${r&&!live?' done':''}" data-k="${k}" aria-label="${name(k)}"><span class="lab">${k==='r'?'<b class="w">عشوائي</b>':`<span>امتحان</span><b>${k}</b>`}</span><span class="slip"><canvas></canvas></span><span class="st">${st}</span></button>`};
   const done=E.filter((_,i)=>mem.runs[i+1]).length;
   app.innerHTML=`<div class="home"><header><img src="logo.webp" alt="Medicopedia, 3rd Year 2026"><span lang="en">Disease II<br>Practical</span></header>
-  <div class="lead"><h1>جرّب امتحان العملي قبل ما تدخله</h1><p>كل امتحان 18 سلايد: 9 باثولوجي وبعدهم 9 فارما، وكل سلايد ليها 3 دقايق. ${done===8?'خلصت الـ 8 امتحانات.':done?`خلصت ${done} من 8.`:'الشريحة بتتصبغ لما تخلص امتحانها.'}</p></div>
+  <div class="lead"><h1>جرّب امتحان العملي قبل ما تدخله</h1><p>كل امتحان 18 سلايد: 9 باثولوجي وبعدهم 9 فارما، وكل سلايد ليها 3 دقايق. ${done===E.length?`خلصت الـ ${E.length} امتحان كلهم.`:done?`خلصت ${done} من ${E.length}.`:'الشريحة بتنوّر لما تخلص امتحانها.'}</p></div>
   <div class="tray">${E.map((_,i)=>card(String(i+1))).join('')}
-  <div class="rand"><div><h2>امتحان عشوائي</h2><p>سلايدات مختلفة كل مرة، وبيبدأ بالعينات اللي مش موجودة في الـ 8 امتحانات.${mem.runs.r?` آخر نتيجة ${mem.runs.r.ok} من 18.`:''}</p></div><button class="main" data-k="r">${c&&c.k==='r'?'كمّل الامتحان':'ابدأ امتحان عشوائي'}</button></div></div>
+  <div class="rand"><div><h2>امتحان عشوائي</h2><p>18 سلايد مختلفة كل مرة، من المنهج كله.${mem.runs.r?` آخر نتيجة ${mem.runs.r.ok} من 18.`:''}</p></div><button class="main" data-k="r">${c&&c.k==='r'?'كمّل الامتحان':'ابدأ امتحان عشوائي'}</button></div></div>
   <footer>Made by Omar Adel</footer></div>`;
   app.querySelectorAll('.glass').forEach(b=>tissue(b.querySelector('canvas'),b.dataset.k,!!mem.runs[b.dataset.k]));
   app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>open_(b.dataset.k));
@@ -201,10 +204,10 @@ function open_(k){
   if(r)dlg.querySelector('#last').onclick=()=>{dlg.close();result(k)};
 }
 function pick(){
-  const fixed=new Set(E.flat()),u=mem.used,w=id=>(u[id]||0)*2+(fixed.has(id)?1:0),all=Object.values(S),out=[],ds=new Set,ts={};
-  const take=(f,n,uniq)=>{for(let lim=uniq;n>0&&lim<20;lim++)for(const x of mix(all.filter(f)).sort((a,b)=>w(a.id)-w(b.id))){if(!n)break;if(ds.has(x.d)||(ts[x.k+x.t]||0)>=lim)continue;ds.add(x.d);ts[x.k+x.t]=(ts[x.k+x.t]||0)+1;out.push(x.id);n--}};
+  const all=Object.values(S),out=[],ds=new Set,ts={};
+  const take=(f,n,uniq)=>{for(let lim=uniq;n>0&&lim<20;lim++)for(const x of mix(all.filter(f))){if(!n)break;if(ds.has(x.d)||(ts[x.k+x.t]||0)>=lim)continue;ds.add(x.d);ts[x.k+x.t]=(ts[x.k+x.t]||0)+1;out.push(x.id);n--}};
   take(x=>x.k==='p'&&x.mi,3,1);take(x=>x.k==='p'&&!x.mi,6,2);take(x=>x.k==='f',9,1);
-  out.forEach(i=>u[i]=(u[i]||0)+1);return out;
+  return out;
 }
 function start(k){
   const ids=k==='r'?pick():E[k-1],o=[...mix(ids.filter(i=>S[i].k==='p')),...mix(ids.filter(i=>S[i].k==='f'))];
